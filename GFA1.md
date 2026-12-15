@@ -92,7 +92,7 @@ Comment lines begin with `#` and are ignored.
 | Column | Field        | Type      | Regexp                         | Description
 |--------|--------------|-----------|--------------------------------|------------
 | 1      | `RecordType` | Character | `S`                            | Record type
-| 2      | `Name`       | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*` | Segment name
+| 2      | `Name`       | String    | `[+\--;?A-~][!-+\--;=?-~]*`    | Segment name
 | 3      | `Sequence`   | String    | `\*\|[A-Za-z=.]+`              | Optional nucleotide sequence
 
 The Sequence field is optional and can be `*`, meaning that the nucleotide sequence of the segment is not specified. When the sequence is not stored in the GFA file, its length may be specified using the `LN` tag, and the sequence may be stored in an external FASTA file.
@@ -116,14 +116,14 @@ The length of the overlap is determined by the `CIGAR` string of the link. When 
 
 ## Required fields
 
-| Column | Field        | Type      | Regexp                   | Description
-|--------|--------------|-----------|--------------------------|------------------
-| 1      | `RecordType` | Character | `L`                      | Record type
-| 2      | `From`       | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of segment
-| 3      | `FromOrient` | String    | `+\|-`                    | Orientation of From segment
-| 4      | `To`         | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of segment
-| 5      | `ToOrient`   | String    | `+\|-`                    | Orientation of `To` segment
-| 6      | `Overlap`    | String    | `\*\|([0-9]+[MIDNSHPX=])+`| Optional `CIGAR` string describing overlap
+| Column | Field        | Type      | Regexp                           | Description
+|--------|--------------|-----------|----------------------------------|------------
+| 1      | `RecordType` | Character | `L`                              | Record type
+| 2      | `From`       | String    | `[+\--;?A-~][!-+\--;=?-~]*`      | Name of segment
+| 3      | `FromOrient` | String    | `+\|-`                           | Orientation of From segment
+| 4      | `To`         | String    | `[+\--;?A-~][!-+\--;=?-~]*`      | Name of segment
+| 5      | `ToOrient`   | String    | `+\|-`                           | Orientation of `To` segment
+| 6      | `Overlap`    | String    | `\*\|([0-9]+[MIDNSHPX=])+`       | Optional `CIGAR` string describing overlap
 
 The Overlap field is optional and can be `*`, meaning that the CIGAR string is not specified.
 
@@ -156,15 +156,15 @@ C  1 - 2 + 110 100M
 
 ## Required fields
 
-| Column | Field             | Type      | Regexp                   | Description
-|--------|-------------------|-----------|--------------------------|------------
-| 1      | `RecordType`      | Character | `C`                      | Record type
-| 2      | `Container`       | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of container segment
-| 3      | `ContainerOrient` | String    | `+\|-`                   | Orientation of container segment
-| 4      | `Contained`       | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of contained segment
-| 5      | `ContainedOrient` | String    | `+\|-`                   | Orientation of contained segment
-| 6      | `Pos`             | Integer   | `[0-9]*`                 | 0-based start of contained segment
-| 7      | `Overlap`         | String    | `\*\|([0-9]+[MIDNSHPX=])+` | CIGAR string describing overlap
+| Column | Field             | Type      | Regexp                      | Description
+|--------|-------------------|-----------|-----------------------------|------------
+| 1      | `RecordType`      | Character | `C`                         | Record type
+| 2      | `Container`       | String    | `[+\--;?A-~][!-+\--;=?-~]*` | Name of container segment
+| 3      | `ContainerOrient` | String    | `+\|-`                      | Orientation of container segment
+| 4      | `Contained`       | String    | `[+\--;?A-~][!-+\--;=?-~]*` | Name of contained segment
+| 5      | `ContainedOrient` | String    | `+\|-`                      | Orientation of contained segment
+| 6      | `Pos`             | Integer   | `[0-9]*`                    | 0-based start of contained segment
+| 7      | `Overlap`         | String    | `\*\|([0-9]+[MIDNSHPX=])+`  | CIGAR string describing overlap
 
 ## Optional fields
 
@@ -178,12 +178,12 @@ C  1 - 2 + 110 100M
 
 ## Required fields
 
-| Column | Field          | Type      | Regexp                    | Description
-|--------|----------------|-----------|---------------------------|--------------------
-| 1      | `RecordType`   | Character | `P`                       | Record type
-| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`       | Path name
-| 3      | `SegmentNames` | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`       | A comma-separated list of segment names and orientations
-| 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=])+` | Optional comma-separated list of CIGAR strings
+| Column | Field          | Type      | Regexp                                                           | Description
+|--------|----------------|-----------|------------------------------------------------------------------|--------------------
+| 1      | `RecordType`   | Character | `P`                                                              | Record type
+| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`                                              | Path name
+| 3      | `SegmentNames` | String    | `[+\--;?A-~][!-+\--;=?-~]*[+-](,[+\--;?A-~][!-+\--;=?-~]*[+-])*` | A comma-separated list of segment names and orientations
+| 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=])+`                                       | Optional comma-separated list of CIGAR strings
 
 The CIGAR strings in the `Overlaps` field are optional, and may be replaced by a single `*` character, in which case the `CIGAR` strings are determined by fetching the `CIGAR` string from the corresponding link records, or by performing a pairwise overlap alignment of the two sequences. If specified, the `Overlaps` field must have one fewer values than the number of segment names and orientations in the `SegmentNames` field.
 
@@ -219,12 +219,12 @@ Version 1.2 expands the `P`-line format for using jump connections given by the 
 Semicolon (`;`) can now be used as a separator in `SegmentNames` in addition to a comma (`,`) to indicate the usage of a jump connection (defined by `J`-line), rather than a link connection (defined by `L`-line).
 If specified, the `Overlaps` field uses the `[-+]?[0-9]+J` format (note the `J` at the end to match the style of a `CIGAR` string) to refer to the jump connection with a particular estimated distance, and `.` if corresponding `J`-line does not provide distance estimate.
 
-| Column | Field          | Type      | Regexp                    | Description
-|--------|----------------|-----------|---------------------------|--------------------
-| 1      | `RecordType`   | Character | `P`                       | Record type
-| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`       | Path name
-| 3      | `SegmentNames` | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`       | A comma/semicolon-separated list of segment names and orientations
-| 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=]\|\[-+]?[0-9]+J\|.)+` | Optional comma-separated list of CIGAR strings and distance estimates
+| Column | Field          | Type      | Regexp                                                           | Description
+|--------|----------------|-----------|------------------------------------------------------------------|--------------------
+| 1      | `RecordType`   | Character | `P`                                                              | Record type
+| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`                                              | Path name
+| 3      | `SegmentNames` | String    | `[+\--;?A-~][!-+\--;=?-~]*[+-](,[+\--;?A-~][!-+\--;=?-~]*[+-])*` | A comma/semicolon-separated list of segment names and orientations
+| 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=]\|\[-+]?[0-9]+J\|.)+`                     | Optional comma-separated list of CIGAR strings and distance estimates
 
 ### Example
 
@@ -252,15 +252,15 @@ Note that W-lines can not use jump connections (introduced in v1.2).
 
 ## Required fields
 
-| Column | Field             | Type      | Regexp                   | Description
-|--------|-------------------|-----------|--------------------------|------------
-| 1      | `RecordType`      | Character | `W`                      | Record type
-| 2      | `SampleId`        | String    | `[!-)+-<>-~][!-~]*`      | Sample identifier
-| 3      | `HapIndex`        | Integer   | `[0-9]+`                 | Haplotype index
-| 4      | `SeqId`           | String    | `[!-)+-<>-~][!-~]*`      | Sequence identifier
-| 5      | `SeqStart`        | Integer   | `\*\|[0-9]+`             | Optional Start position
-| 6      | `SeqEnd`          | Integer   | `\*\|[0-9]+`             | Optional End position (BED-like half-close-half-open)
-| 7      | `Walk`            | String    | `([><][!-)+\--:?A-~][!-+\--:=?-~]*)+`      | Walk
+| Column | Field             | Type      | Regexp                             | Description
+|--------|-------------------|-----------|------------------------------------|------------
+| 1      | `RecordType`      | Character | `W`                                | Record type
+| 2      | `SampleId`        | String    | `[!-)+-<>-~][!-~]*`                | Sample identifier
+| 3      | `HapIndex`        | Integer   | `[0-9]+`                           | Haplotype index
+| 4      | `SeqId`           | String    | `[!-)+-<>-~][!-~]*`                | Sequence identifier
+| 5      | `SeqStart`        | Integer   | `\*\|[0-9]+`                       | Optional Start position
+| 6      | `SeqEnd`          | Integer   | `\*\|[0-9]+`                       | Optional End position (BED-like half-close-half-open)
+| 7      | `Walk`            | String    | `([><][+\--;?A-~][!-+\--;=?-~]*)+` | Walk
 
 For a haploid sample, `HapIndex` takes 0. For a diploid or polyploid sample,
 `HapIndex` starts with 1. For two W-lines with the same
@@ -305,14 +305,14 @@ Shortcut `J`-lines must be marked with a special tag: `SC:i:1`.
 
 ## Required fields
 
-| Column | Field        | Type      | Regexp                   | Description
-|--------|--------------|-----------|--------------------------|------------------
-| 1      | `RecordType` | Character | `J`                      | Record type
-| 2      | `From`       | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of segment
-| 3      | `FromOrient` | String    | `+\|-`                   | Orientation of From segment
-| 4      | `To`         | String    | `[!-)+\--:?A-~][!-+\--:=?-~]*`      | Name of segment
-| 5      | `ToOrient`   | String    | `+\|-`                   | Orientation of `To` segment
-| 6      | `Distance`   | String    | `\*\|[-+]?[0-9]+`        | Optional estimated distance between the segments
+| Column | Field        | Type      | Regexp                      | Description
+|--------|--------------|-----------|-----------------------------|------------------
+| 1      | `RecordType` | Character | `J`                         | Record type
+| 2      | `From`       | String    | `[+\--;?A-~][!-+\--;=?-~]*` | Name of segment
+| 3      | `FromOrient` | String    | `+\|-`                      | Orientation of From segment
+| 4      | `To`         | String    | `[+\--;?A-~][!-+\--;=?-~]*` | Name of segment
+| 5      | `ToOrient`   | String    | `+\|-`                      | Orientation of `To` segment
+| 6      | `Distance`   | String    | `\*\|[-+]?[0-9]+`           | Optional estimated distance between the segments
 
 ## Optional fields
 
