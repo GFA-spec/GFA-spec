@@ -1,7 +1,7 @@
 ---
 title: Graphical Fragment Assembly (GFA) Format Specification
 author: The GFA Format Specification Working Group
-date: 2026-01-07
+date: 2026-12-15
 ---
 
 The master version of this document can be found at  
@@ -262,7 +262,7 @@ Note that W-lines can not use jump connections (introduced in v1.2).
 | 4      | `SeqId`           | String    | `[!-)+-<>-~][!-~]*`      | Sequence identifier
 | 5      | `SeqStart`        | Integer   | `\*\|[0-9]+`             | Optional Start position
 | 6      | `SeqEnd`          | Integer   | `\*\|[0-9]+`             | Optional End position (BED-like half-close-half-open)
-| 7      | `Walk`            | String    | `([><]@?[!-)+\--:?A-~][!-+\--:=?-~]*)+`      | Walk
+| 7      | `Walk`            | String    | `([><]@?[+\--;?A-~][!-+\--;=?-~]*)+`      | Walk
 
 For a haploid sample, `HapIndex` takes 0. For a diploid or polyploid sample,
 `HapIndex` starts with 1. For two W-lines with the same
@@ -271,8 +271,8 @@ overlaps. A `Walk` is defined as
 ```txt
 <walk> ::= ( `>' | `<' <segId> )+
 ```
-where `<segId>` corresponds to the identifier of a segment or the identifier of a meta-segment, including `@` (since v1.3). A valid walk must
-exist in the graph.
+where `<segId>` corresponds to the identifier of a segment or a meta-segment, including `@` (since v1.3).
+A valid walk must exist in the graph.
 
 ## Example
 
@@ -331,8 +331,8 @@ J  2 + 3 - * SC:i:1
 
 # `Q` Meta-segment line (since v1.3)
 
-A Q-line defines part of a compressed walk that can be used as part of other
-compressed walks, so called meta-segments.
+A Q-line defines a meta-segment which stands in for multiple segments including other meta-segments that are consecutive in the graph.
+In doing so, it describes a context-free grammar where non-terminals correspond to meta-segments and terminals to segments.
 
 ## Required fields
 
@@ -340,13 +340,14 @@ compressed walks, so called meta-segments.
 |--------|-------------------|-----------|-----------------------|------------
 | 1      | `RecordType`      | Character | `Q`                   | Record type
 | 2      | `Name`            | String    | `@[!-)+\--:?A-~][!-+\--:=?-~]*` | Rule name
-| 3      | `Walk`  | String    | `([><]@?[!-)+\--:?A-~][!-+\--:=?-~]*)+` | Walk
+| 3      | `Walk`  | String    | `([><]@?[+\--;?A-~][!-+\--;=?-~]*)+` | Walk
 
 A `Walk` is defined as
 ```txt
 <walk> ::= ( `>' | `<' <segId> )+
 ```
-where `<segId>` corresponds either to the identifier of a segment or the identifier of a meta-segment, including the `@`. A valid walk must exist in the graph.
+where `<segId>` corresponds either to the identifier of a segment or a meta-segment, including the `@`.
+A valid walk must exist in the graph.
 
 ## Optional fields
 
