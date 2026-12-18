@@ -192,6 +192,7 @@ Some operations have a long form with target bases and a short form without them
 |:--:|:--:|:----------|
 |`AS`|`i` |Alignment score|
 |`bq`|`Z` |Base quality string; must have the same length as the query sequence|
+|`cg`|`Z` |CIGAR string describing the alignment|
 |`fn`|`Z` |Name of the next fragment (for paired alignments; cannot be used with `fp`)|
 |`fp`|`Z` |Name of the previous fragment (for paired alignments; cannot be used with `fn`)|
 |`pd`|`b` |This alignment and its pair (specified by `fn` or `fp`) are properly paired|
