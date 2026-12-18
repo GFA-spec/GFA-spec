@@ -5,6 +5,7 @@ We are developing the specification of the Graphical Fragment Assembly (GFA) for
 + GFA 2.0 is at [GFA2.md](GFA2.md)
 + GFA 1.0 is at [GFA1.md](GFA1.md)
 + GFA 1.1 is at [GFA1.md#gfa-11](GFA1.md#gfa-11)
++ GFA 1.3 is at [GFA1.md#gfa-13](GFA1.md#gfa-13)
 
 # Implementations
 
@@ -52,6 +53,12 @@ We are developing the specification of the Graphical Fragment Assembly (GFA) for
 + [gbwt](https://github.com/jltsiren/gbwt)
 + [cactus pangenome pipeline](https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md)
 
+## GFA 1.3
+
++ [vg](https://github.com/ekg/vg)
++ [panacus](https://github.com/codialab/panacus)
++ [sqz](https://github.com/codialab/sqz)
+
 # Resources
 
 + [Examples](https://github.com/sjackman/assembly-graph) of sequence overlap graphs (assembly graphs) in a variety of formats
@@ -80,3 +87,7 @@ GFA 1 was first suggested in a [blog post](http://lh3.github.io/2014/07/19/a-pro
 # GFA 1.1
 
 W-lines were suggeseted by Heng Li (@lh3) as an extension to GFA 1 for representing haplotype information in pangenome graphs.  
+
+# GFA 1.3
+
+Q-lines were proposed by Peter Heringer (@heringerp) and Dany Doerr (@danydoerr) to provide a compact representation for haplotype path encodings utilizing grammar-based compression.

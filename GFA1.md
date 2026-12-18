@@ -1,7 +1,7 @@
 ---
 title: Graphical Fragment Assembly (GFA) Format Specification
 author: The GFA Format Specification Working Group
-date: 2022-06-07
+date: 2026-12-15
 ---
 
 The master version of this document can be found at  
@@ -11,7 +11,7 @@ The master version of this document can be found at
 
 The purpose of the GFA format is to capture sequence graphs as the product of an assembly, a representation of variation in genomes, splice graphs in genes, or even overlap between reads from long-read sequencing technology.
 
-The GFA format is a tab-delimited text format for describing a set of sequences and their overlap. The text is encoded in UTF-8 but is not allowed to use a codepoint value higher than 127. The first field of the line identifies the type of the line. Header lines start with `H`. Segment lines start with `S`. Link lines start with `L`. Jump lines (since v1.2) start with `J`. A containment line starts with `C`. A path line starts with `P`. Walk lines (since v1.1) start with `W`.
+The GFA format is a tab-delimited text format for describing a set of sequences and their overlap. The text is encoded in UTF-8 but is not allowed to use a codepoint value higher than 127. The first field of the line identifies the type of the line. Header lines start with `H`. Segment lines start with `S`. Link lines start with `L`. Jump lines (since v1.2) start with `J`. A containment line starts with `C`. A path line starts with `P`. Walk lines (since v1.1) start with `W`. Meta-segment lines (since v1.3) start with `Q`.
 
 ## Terminology
 
@@ -20,22 +20,24 @@ The GFA format is a tab-delimited text format for describing a set of sequences 
 +  **Jump**: (since v1.2) a connection between two oriented segments. Similar to link, but does not imply a direct adjacency between the segments, instead providing an estimated distance between the segments. Main use case is to specify segment relations across assembly gaps.
 + **Containment**: an overlap between two segments where one is contained in the other.
 + **Path**: an ordered list of oriented segments, where each consecutive pair of oriented segments is supported by a link or a jump record.
-+ **Walk**: (since v1.1) an ordered list of oriented segments, intended for pangenome use cases. Each consecutive pair of oriented segments must correspond to a 0-overlap link record.
++ **Walk**: (since v1.1) an ordered list of oriented segments and meta-segments (since v1.3), intended for pangenome use cases. Each consecutive pair of oriented segments must correspond to a 0-overlap link record.
++ **Meta-segment**: (since v1.3) a segment that is used as a stand-in for multiple other segments.
 
 ## Line structure
 
 Each line in GFA has tab-delimited fields and the first field defines the type of line. The type of the line defines the following required fields. The required fields are followed by optional fields.
 
-| Type | Description |
-|------|-------------|
-| `#`  | Comment     |
-| `H`  | Header      |
-| `S`  | Segment     |
-| `L`  | Link        |
-| `J`  | Jump (since v1.2)        |
-| `C`  | Containment |
-| `P`  | Path        |
-| `W`  | Walk (since v1.1) |
+| Type | Description               |
+|------|---------------------------|
+| `#`  | Comment                   |
+| `H`  | Header                    |
+| `S`  | Segment                   |
+| `L`  | Link                      |
+| `J`  | Jump (since v1.2)         |
+| `C`  | Containment               |
+| `P`  | Path                      |
+| `W`  | Walk (since v1.1)         |
+| `Q`  | Meta-segment (since v1.3) |
 
 ## Optional fields
 
@@ -89,24 +91,24 @@ Comment lines begin with `#` and are ignored.
 
 ## Required fields
 
-| Column | Field        | Type      | Regexp              | Description
-|--------|--------------|-----------|---------------------|------------
-| 1      | `RecordType` | Character | `S`                 | Record type
-| 2      | `Name`       | String    | `[!-)+-<>-~][!-~]*` | Segment name
+| Column | Field        | Type      | Regexp               | Description
+|--------|--------------|-----------|----------------------|------------
+| 1      | `RecordType` | Character | `S`                  | Record type
+| 2      | `Name`       | String    | `[!-)+-<>-~][!-~]*`  | Segment name
 | 3      | `Sequence`   | String    | `\*\|[A-Za-z=.]+`    | Optional nucleotide sequence
 
 The Sequence field is optional and can be `*`, meaning that the nucleotide sequence of the segment is not specified. When the sequence is not stored in the GFA file, its length may be specified using the `LN` tag, and the sequence may be stored in an external FASTA file.
 
 ## Optional fields
 
-| Tag   | Type | Description    |
-|-------|------|----------------|
-| `LN`  | `i`  | Segment length |
-| `RC`  | `i`  | Read count     |
-| `FC`  | `i`  | Fragment count |
-| `KC`  | `i`  | k-mer count    |
-| `SH`  | `H`  | SHA-256 checksum of the sequence |
-| `UR`  | `Z`  | URI or local file-system path of the sequence. If it does not start with a standard protocol (e.g. ftp), it is assumed to be a local path. |
+| Tag  | Type | Description                                                                                                                                |
+|------|------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| `LN` | `i`  | Segment length                                                                                                                             |
+| `RC` | `i`  | Read count                                                                                                                                 |
+| `FC` | `i`  | Fragment count                                                                                                                             |
+| `KC` | `i`  | k-mer count                                                                                                                                |
+| `SH` | `H`  | SHA-256 checksum of the sequence                                                                                                           |
+| `UR` | `Z`  | URI or local file-system path of the sequence. If it does not start with a standard protocol (e.g. ftp), it is assumed to be a local path. |
 
 # `L` Link line
 
@@ -116,14 +118,14 @@ The length of the overlap is determined by the `CIGAR` string of the link. When 
 
 ## Required fields
 
-| Column | Field        | Type      | Regexp                   | Description
-|--------|--------------|-----------|--------------------------|------------------
-| 1      | `RecordType` | Character | `L`                      | Record type
-| 2      | `From`       | String    | `[!-)+-<>-~][!-~]*`      | Name of segment
-| 3      | `FromOrient` | String    | `+\|-`                    | Orientation of From segment
-| 4      | `To`         | String    | `[!-)+-<>-~][!-~]*`      | Name of segment
-| 5      | `ToOrient`   | String    | `+\|-`                    | Orientation of `To` segment
-| 6      | `Overlap`    | String    | `\*\|([0-9]+[MIDNSHPX=])+`| Optional `CIGAR` string describing overlap
+| Column | Field        | Type      | Regexp                     | Description
+|--------|--------------|-----------|----------------------------|------------
+| 1      | `RecordType` | Character | `L`                        | Record type
+| 2      | `From`       | String    | `[!-)+-<>-~][!-~]*`        | Name of segment
+| 3      | `FromOrient` | String    | `+\|-`                     | Orientation of From segment
+| 4      | `To`         | String    | `[!-)+-<>-~][!-~]*`        | Name of segment
+| 5      | `ToOrient`   | String    | `+\|-`                     | Orientation of `To` segment
+| 6      | `Overlap`    | String    | `\*\|([0-9]+[MIDNSHPX=])+` | Optional `CIGAR` string describing overlap
 
 The Overlap field is optional and can be `*`, meaning that the CIGAR string is not specified.
 
@@ -156,14 +158,14 @@ C  1 - 2 + 110 100M
 
 ## Required fields
 
-| Column | Field             | Type      | Regexp                   | Description
-|--------|-------------------|-----------|--------------------------|------------
-| 1      | `RecordType`      | Character | `C`                      | Record type
-| 2      | `Container`       | String    | `[!-)+-<>-~][!-~]*`      | Name of container segment
-| 3      | `ContainerOrient` | String    | `+\|-`                   | Orientation of container segment
-| 4      | `Contained`       | String    | `[!-)+-<>-~][!-~]*`      | Name of contained segment
-| 5      | `ContainedOrient` | String    | `+\|-`                   | Orientation of contained segment
-| 6      | `Pos`             | Integer   | `[0-9]*`                 | 0-based start of contained segment
+| Column | Field             | Type      | Regexp                     | Description
+|--------|-------------------|-----------|----------------------------|------------
+| 1      | `RecordType`      | Character | `C`                        | Record type
+| 2      | `Container`       | String    | `[!-)+-<>-~][!-~]*`        | Name of container segment
+| 3      | `ContainerOrient` | String    | `+\|-`                     | Orientation of container segment
+| 4      | `Contained`       | String    | `[!-)+-<>-~][!-~]*`        | Name of contained segment
+| 5      | `ContainedOrient` | String    | `+\|-`                     | Orientation of contained segment
+| 6      | `Pos`             | Integer   | `[0-9]*`                   | 0-based start of contained segment
 | 7      | `Overlap`         | String    | `\*\|([0-9]+[MIDNSHPX=])+` | CIGAR string describing overlap
 
 ## Optional fields
@@ -178,11 +180,11 @@ C  1 - 2 + 110 100M
 
 ## Required fields
 
-| Column | Field          | Type      | Regexp                    | Description
-|--------|----------------|-----------|---------------------------|--------------------
-| 1      | `RecordType`   | Character | `P`                       | Record type
-| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`       | Path name
-| 3      | `SegmentNames` | String    | `[!-)+-<>-~][!-~]*`       | A comma-separated list of segment names and orientations
+| Column | Field          | Type      | Regexp                     | Description
+|--------|----------------|-----------|----------------------------|------------
+| 1      | `RecordType`   | Character | `P`                        | Record type
+| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`        | Path name
+| 3      | `SegmentNames` | String    | `[!-)+-<>-~][!-~]*`        | A comma-separated list of segment names and orientations
 | 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=])+` | Optional comma-separated list of CIGAR strings
 
 The CIGAR strings in the `Overlaps` field are optional, and may be replaced by a single `*` character, in which case the `CIGAR` strings are determined by fetching the `CIGAR` string from the corresponding link records, or by performing a pairwise overlap alignment of the two sequences. If specified, the `Overlaps` field must have one fewer values than the number of segment names and orientations in the `SegmentNames` field.
@@ -219,11 +221,11 @@ Version 1.2 expands the `P`-line format for using jump connections given by the 
 Semicolon (`;`) can now be used as a separator in `SegmentNames` in addition to a comma (`,`) to indicate the usage of a jump connection (defined by `J`-line), rather than a link connection (defined by `L`-line).
 If specified, the `Overlaps` field uses the `[-+]?[0-9]+J` format (note the `J` at the end to match the style of a `CIGAR` string) to refer to the jump connection with a particular estimated distance, and `.` if corresponding `J`-line does not provide distance estimate.
 
-| Column | Field          | Type      | Regexp                    | Description
-|--------|----------------|-----------|---------------------------|--------------------
-| 1      | `RecordType`   | Character | `P`                       | Record type
-| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`       | Path name
-| 3      | `SegmentNames` | String    | `[!-)+-<>-~][!-~]*`       | A comma/semicolon-separated list of segment names and orientations
+| Column | Field          | Type      | Regexp                                       | Description
+|--------|----------------|-----------|----------------------------------------------|------------
+| 1      | `RecordType`   | Character | `P`                                          | Record type
+| 2      | `PathName`     | String    | `[!-)+-<>-~][!-~]*`                          | Path name
+| 3      | `SegmentNames` | String    | `[!-)+-<>-~][!-~]*`                          | A comma/semicolon-separated list of segment names and orientations
 | 4      | `Overlaps`     | String    | `\*\|([0-9]+[MIDNSHPX=]\|\[-+]?[0-9]+J\|.)+` | Optional comma-separated list of CIGAR strings and distance estimates
 
 ### Example
@@ -252,15 +254,15 @@ Note that W-lines can not use jump connections (introduced in v1.2).
 
 ## Required fields
 
-| Column | Field             | Type      | Regexp                   | Description
-|--------|-------------------|-----------|--------------------------|------------
-| 1      | `RecordType`      | Character | `W`                      | Record type
-| 2      | `SampleId`        | String    | `[!-)+-<>-~][!-~]*`      | Sample identifier
-| 3      | `HapIndex`        | Integer   | `[0-9]+`                 | Haplotype index
-| 4      | `SeqId`           | String    | `[!-)+-<>-~][!-~]*`      | Sequence identifier
-| 5      | `SeqStart`        | Integer   | `\*\|[0-9]+`             | Optional Start position
-| 6      | `SeqEnd`          | Integer   | `\*\|[0-9]+`             | Optional End position (BED-like half-close-half-open)
-| 7      | `Walk`            | String    | `([><][!-;=?-~]+)+`      | Walk
+| Column | Field             | Type      | Regexp                                    | Description
+|--------|-------------------|-----------|-------------------------------------------|------------
+| 1      | `RecordType`      | Character | `W`                                       | Record type
+| 2      | `SampleId`        | String    | `[!-)+-<>-~][!-~]*`                       | Sample identifier
+| 3      | `HapIndex`        | Integer   | `[0-9]+`                                  | Haplotype index
+| 4      | `SeqId`           | String    | `[!-)+-<>-~][!-~]*`                       | Sequence identifier
+| 5      | `SeqStart`        | Integer   | `\*\|[0-9]+`                              | Optional Start position
+| 6      | `SeqEnd`          | Integer   | `\*\|[0-9]+`                              | Optional End position (BED-like half-close-half-open)
+| 7      | `Walk`            | String    | `([><]@?[+\--;?A-~][!-+\--;=?-~]*)+`      | Walk
 
 For a haploid sample, `HapIndex` takes 0. For a diploid or polyploid sample,
 `HapIndex` starts with 1. For two W-lines with the same
@@ -269,8 +271,8 @@ overlaps. A `Walk` is defined as
 ```txt
 <walk> ::= ( `>' | `<' <segId> )+
 ```
-where `<segId>` corresponds to the identifier of a segment. A valid walk must
-exist in the graph.
+where `<segId>` corresponds to the identifier of a segment or a meta-segment, including `@` (since v1.3).
+A valid walk must exist in the graph.
 
 ## Example
 
@@ -282,7 +284,8 @@ S	s13	GATT
 L	s11	+	s12	-	0M
 L	s12	-	s13	+	0M
 L	s11	+	s13	+	0M
-W	NA12878	1	chr1	0	11	>s11<s12>s13
+Q   @q1  >s11<s12
+W	NA12878	1	chr1	0	11	>@q1>s13
 ```
 
 # `J` Jump line (since v1.2)
@@ -304,7 +307,7 @@ Shortcut `J`-lines must be marked with a special tag: `SC:i:1`.
 ## Required fields
 
 | Column | Field        | Type      | Regexp                   | Description
-|--------|--------------|-----------|--------------------------|------------------
+|--------|--------------|-----------|--------------------------|------------
 | 1      | `RecordType` | Character | `J`                      | Record type
 | 2      | `From`       | String    | `[!-)+-<>-~][!-~]*`      | Name of segment
 | 3      | `FromOrient` | String    | `+\|-`                   | Orientation of From segment
@@ -324,4 +327,38 @@ The following lines describe the jump between reverse complement of segment 1 an
 ```
 J  1 - 2 + 100
 J  2 + 3 - * SC:i:1
+```
+
+# `Q` Meta-segment line (since v1.3)
+
+A Q-line defines a meta-segment which stands in for multiple segments including other meta-segments that are consecutive in the graph.
+In doing so, it describes a context-free grammar where non-terminals correspond to meta-segments and terminals to segments.
+
+## Required fields
+
+| Column | Field             | Type      | Regexp                               | Description
+|--------|-------------------|-----------|--------------------------------------|------------
+| 1      | `RecordType`      | Character | `Q`                                  | Record type
+| 2      | `Name`            | String    | `@[!-)+\--:?A-~][!-+\--:=?-~]*`      | Rule name
+| 3      | `Walk`            | String    | `([><]@?[+\--;?A-~][!-+\--;=?-~]*)+` | Walk
+
+A `Walk` is defined as
+```txt
+<walk> ::= ( `>' | `<' <segId> )+
+```
+where `<segId>` corresponds either to the identifier of a segment or a meta-segment, including the `@`.
+A valid walk must exist in the graph.
+
+## Optional fields
+
+| Tag   | Type | Description                    |
+|-------|------|--------------------------------|
+| `LN`  | `i`  | Length in number of base pairs |
+| `LS`  | `i`  | Length in number of segments   |
+
+## Example
+
+```txt
+Q	@q1	>s1<s60>s75>@q3>s77		LN:i:8188	LS:i:9
+Q	@q3	>s78>s79>s80>s80<s80
 ```
