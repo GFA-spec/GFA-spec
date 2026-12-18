@@ -87,3 +87,7 @@ GFA 1 was first suggested in a [blog post](http://lh3.github.io/2014/07/19/a-pro
 # GFA 1.1
 
 W-lines were suggeseted by Heng Li (@lh3) as an extension to GFA 1 for representing haplotype information in pangenome graphs.  
+
+# GFA 1.3
+
+Q-lines were proposed by Peter Heringer (@heringerp) and Dany Doerr (@danydoerr) to provide a compact representation for haplotype path encodings utilizing grammar-based compression.
